@@ -1,0 +1,6 @@
+..                                                                       [100%]
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED lab/tests/autograder/test_lab.py::test_s1_iceberg_v2_to_v3_upgrade_creates_puffin_dv_and_preserves_time_travel
+PASSED lab/tests/autograder/test_lab.py::test_s1_v2_and_v3_time_travel_diff_matches_deleted_chunk
+2 passed, 8 deselected in 0.58s

@@ -1,7 +1,5 @@
 # Báo cáo cá nhân — Lab 19
 
-Đổi tên thành MSSV_HoTen.md. Thay hướng dẫn bằng phần trình bày của bạn; không dùng AI viết thay báo cáo hoặc tạo kết quả.
-
 ## 1. Thông tin
 
 - Họ và tên: Nguyễn Lê Đăng Khoa
@@ -96,7 +94,25 @@ Dẫn đến code `../../lab/src/template.py` và log đã tạo trong `../../la
 
 ### M3 — Delete-But-Still-There
 
-Ghi hành vi quan sát được, lệnh kiểm tra, commit và đường dẫn log. Giải thích bằng kết quả của bạn: Sau delete: latest không có chunk, snapshot cũ và file vẫn còn. Sau expire: API qua catalog không đọc snapshot cũ. Sau cleanup: file thu hồi không còn.
+**Bằng chứng**
+
+- Code: [`run_delete_but_still_there_drill`](../../lab/src/template.py) (TODO 4).
+- Commit: `d63d9b3`.
+- Lệnh kiểm tra: `python lab/tools/test_lab.py lab/tests/autograder -k m3 -q` → `2 passed, 8 deselected`.
+- Log: [`lab/results/pytest-core.txt`](../../lab/results/pytest-core.txt) (2 test `test_m3_*` PASSED).
+- Dữ liệu thu hồi: [`lab/raw-data/logix_recalled_chunk.json`](../../lab/raw-data/logix_recalled_chunk.json) — `CHUNK-RECALL-01`, "[THU HOI PHAP LY] … YEU CAU XOA VINH VIEN".
+
+Diễn biến snapshot: `1001` nạp 8 chunk v1 → `1002` nạp riêng `CHUNK-RECALL-01` (file riêng `data/part-<uuid>.jsonl`) → `1003` logical delete.
+
+| Pha | Quan sát | Kết quả chạy thật |
+|---|---|---|
+| 1. Sau `logical_delete(["CHUNK-RECALL-01"])` | Có trong latest (`1003`)? | `present_in_latest = False` |
+| | Có trong snapshot cũ (`1002`)? | `present_in_prior_snapshot = True` |
+| | File chứa chunk thu hồi còn trên đĩa? | `physical_file_exists_after_delete = True` |
+| 2. Sau `expire_snapshots(keep_last=1)` | Đọc snapshot `1002` | ném `KeyError` → `prior_snapshot_readable_after_expire = False`; chỉ còn snapshot `1003` |
+| | File còn trên đĩa? | `physical_file_exists_after_expire_before_orphan = True` |
+| 3. Sau `remove_orphan_files()` | File còn trên đĩa? | `physical_file_exists_after_orphan_cleanup = False` |
+| | File bị xóa | 1 file: `data/part-<uuid>.jsonl` (đúng file chứa chunk thu hồi); latest vẫn 8 dòng |
 
 **Giải thích**
 
@@ -104,7 +120,7 @@ Ghi hành vi quan sát được, lệnh kiểm tra, commit và đường dẫn l
 
 > 💡 *Ý cần có (xóa sau khi trả lời):* Xóa logic = tạo snapshot mới "không có dòng này", không xóa file. Snapshot cũ vẫn trỏ tới file gốc → time travel vẫn đọc được. Dẫn số liệu `present_in_latest`, `present_in_prior_snapshot`, `physical_file_exists_after_delete`.
 
-**-> Trả lời:** 
+**-> Trả lời:**  
 
 ***`expire_snapshots` làm gì và vì sao sau bước này file vẫn còn?***
 
