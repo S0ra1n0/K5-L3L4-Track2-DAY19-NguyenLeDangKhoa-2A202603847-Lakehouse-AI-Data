@@ -260,8 +260,32 @@ def reembed_incremental(
     CRITICAL: Preserve ALL prior rows in `existing_embeddings` so old and new vectors
     coexist on separate rows during model/dimension cutover!
     """
-    _ = (chunks, existing_embeddings, embedder, model_id, dimension)
-    return []
+    model_id = str(model_id)
+    dimension = int(dimension)
+    seen_keys = {
+        (str(row["chunk_hash"]), str(row["model_id"]), int(row["dimension"]))
+        for row in existing_embeddings
+    }
+    # Keep every existing vector row: old and new model/dimension coexist during cutover.
+    output: List[Dict[str, Any]] = list(existing_embeddings)
+
+    for chunk in chunks:
+        c_hash = str(chunk.get("chunk_hash") or compute_chunk_hash(chunk["text"]))
+        key = (c_hash, model_id, dimension)
+        if key in seen_keys:
+            continue  # same content + same model + same dimension -> reuse, no embed call
+        vector = embedder.embed(chunk["text"], dimension=dimension)
+        output.append(
+            {
+                "chunk_id": chunk.get("chunk_id"),
+                "chunk_hash": c_hash,
+                "model_id": model_id,
+                "dimension": dimension,
+                "vector": vector,
+            }
+        )
+        seen_keys.add(key)
+    return output
 
 
 def run_hash_keyed_reembed_drill() -> Dict[str, Any]:
@@ -312,12 +336,29 @@ def run_partition_pruning_drill(warehouse_dir: Optional[Path] = None) -> Dict[st
     append each document's chunks into separate data files by depot/region, and verify
     `explain_pruning(region_prefix='HN', depot_id='HN-CG')` skips non-matching files (`files_pruned >= 2`).
     """
-    _ = warehouse_dir
+    base_dir = Path(warehouse_dir) if warehouse_dir is not None else Path(tempfile.mkdtemp(prefix="lab19_m5_"))
+    base_dir.mkdir(parents=True, exist_ok=True)
+
+    catalog = LocalIcebergCatalog(base_dir)
+    table = catalog.create_table(
+        "logix.policy_chunks_partitioned",
+        format_version=2,
+        partition_spec={"depot_buckets": 4, "region_truncate": 2},
+    )
+
+    # One append per depot -> one data file per depot, each with its own partition summary.
+    rows_by_depot: Dict[str, List[Dict[str, Any]]] = {}
+    for row in _load_chunks_with_hash("logix_corpus_v1.json"):
+        rows_by_depot.setdefault(str(row["depot_id"]), []).append(row)
+    for depot_rows in rows_by_depot.values():
+        table.append_rows(depot_rows)
+
+    plan = table.explain_pruning(region_prefix="HN", depot_id="HN-CG")
     return {
-        "total_files": 0,
-        "files_scanned": 0,
-        "files_pruned": 0,
-        "matched_chunk_ids": [],
+        "total_files": int(plan["total_files"]),
+        "files_scanned": int(plan["files_scanned"]),
+        "files_pruned": int(plan["files_pruned"]),
+        "matched_chunk_ids": sorted(str(r["chunk_id"]) for r in plan["matched_rows"]),
     }
 
 
