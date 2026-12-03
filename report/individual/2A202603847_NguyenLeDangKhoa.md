@@ -6,7 +6,7 @@
 - MSSV: 2A202603847
 - Lớp: L3B (Track 2)
 - Repo bài nộp: https://github.com/S0ra1n0/K5-L3L4-Track2-DAY19-NguyenLeDangKhoa-2A202603847-Lakehouse-AI-Data
-- Commit được nộp:
+- Commit được nộp: 994da2b
 - Python, hệ điều hành và phiên bản dependency thực tế: Python 3.12.10, Windows 11, pytest 8.4.2, numpy 2.0.2
 
 ## 2. Tóm tắt cách làm
