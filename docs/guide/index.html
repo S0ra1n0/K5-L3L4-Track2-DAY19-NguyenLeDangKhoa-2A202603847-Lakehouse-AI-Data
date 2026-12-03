@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="Hướng dẫn Lab 19 chạy hoàn toàn offline: checkpoint, bài tập, rubric, FROZEN và nộp bài."><title>Lab 19 — Lakehouse & AI Data · Hướng dẫn offline</title><link rel="stylesheet" href="styles.css"></head>
+<body data-day="19"><a class="skip" href="#main">Bỏ qua mục lục</a><button id="dismiss-menu" class="scrim" type="button" aria-label="Đóng mục lục" tabindex="-1" hidden></button><div class="shell">
+<aside class="rail" id="navigation"><div class="brand">K5 · TRACK 2 · DAY 19</div><h2>Lakehouse & AI Data</h2><label for="search">Tìm trong hướng dẫn</label><input id="search" type="search" placeholder="Ví dụ: tên repo, FROZEN" autocomplete="off"><p id="search-status" aria-live="polite"></p><nav class="toc" aria-label="Mục lục bài lab"><a href="#start"><span class="number">01</span><span>Bắt đầu</span></a>
+<a href="#checkpoints"><span class="number">02</span><span>Các checkpoint</span></a>
+<a href="#walkthrough"><span class="number">03</span><span>Hướng dẫn từng bước</span></a>
+<a href="#exercises"><span class="number">04</span><span>Bài tập</span></a>
+<a href="#demo"><span class="number">05</span><span>Mô phỏng minh họa</span></a>
+<a href="#rubric"><span class="number">06</span><span>Rubric và điểm</span></a>
+<a href="#rules"><span class="number">07</span><span>Quy định và FROZEN</span></a>
+<a href="#submit"><span class="number">08</span><span>Đặt tên và nộp bài</span></a>
+<a href="#report"><span class="number">09</span><span>Mẫu báo cáo</span></a>
+<a href="#references"><span class="number">10</span><span>Giới hạn mô phỏng</span></a></nav><div class="rail-footer"><button id="theme" type="button">Đổi giao diện</button><p>Không cần máy chủ hoặc Internet. Link tài liệu bên ngoài cần mạng khi mở.</p></div></aside>
+<main id="main" tabindex="-1"><header class="toolbar"><div class="eyebrow">Hướng dẫn offline<br><span id="chapter">Bắt đầu</span></div><div class="toolbar-actions"><button id="menu" type="button" aria-controls="navigation" aria-expanded="false">Mục lục</button><button id="print" type="button">In tài liệu</button></div></header><noscript><p class="no-js">JavaScript đang tắt: toàn bộ nội dung vẫn đọc được bên dưới. Bật JavaScript để chuyển mục, tìm kiếm, sao chép lệnh và dùng mô phỏng.</p></noscript><article class="page" id="start" data-title="Bắt đầu"><div class="source">Nội dung từ <a href="../../README.md">README.md</a></div><h1 id="start-lab-19-lakehouse-va-quan-ly-du-lieu-ai-co-phien-ban-1">Lab 19 — Lakehouse và quản lý dữ liệu AI có phiên bản</h1>
+<p><strong>Bài cá nhân · K5 · L3/L4 · Track2 · Day19.</strong> Buổi thực hành theo đề: 03/12/2026, 15:45–17:35 GMT+7 (110 phút); kiểm tra tại lớp 17:35–18:00. Hạn nộp: <strong>23:59 GMT+7 ngày 03/12/2026</strong>, trừ thông báo riêng của coach/LMS.</p>
+<h2 id="start-ban-se-lam-ra-gi-2">Bạn sẽ làm ra gì?</h2>
+<p>Bạn hoàn thiện <code>lab/src/template.py</code> trên dữ liệu tổng hợp LogiX-VN, giữ kết quả tự kiểm và tự viết báo cáo <code>report/individual/MSSV_HoTen.md</code>. Trọng tâm là truy lại phiên bản dữ liệu, quan sát xóa logic/vật lý và chỉ tính lại vector cho nội dung đổi. Mỗi checkpoint có sản phẩm và dấu hiệu hoàn thành trong <a href="#checkpoints">docs/CHECKPOINTS.md</a>. Điểm và bằng chứng nằm ở <a href="#rubric">docs/RUBRIC.md</a>.</p>
+<h2 id="start-pham-vi-doc-lap-cua-bai-3">Phạm vi độc lập của bài</h2>
+<p>Corpus v1, corpus v2, chunk thu hồi, engine lakehouse và kiểm thử của Lab 19 đều nằm trong repo này. Các phiên bản dữ liệu và manifest phục vụ time travel được tạo ngay trong bài; core dùng NumPy và pytest.</p>
+<h2 id="start-chuan-bi-va-bat-dau-4">Chuẩn bị và bắt đầu</h2>
+<p>Repo đề bài: <a href="https://github.com/VinUni-AI20k/K5-L3L4-Track2-Day19-Lakehouse-AI-Data" target="_blank" rel="noopener noreferrer">K5-L3L4-Track2-Day19-Lakehouse-AI-Data</a>. Tải hoặc clone repo này trước khi thực hiện các bước bên dưới.</p>
+<p>Dùng Python 3.10 trở lên; core chạy trên laptop, không cần API key, tài khoản cloud hoặc Docker. Cài dependency cần Internet một lần; sau đó core chạy cục bộ. Mở terminal tại thư mục chứa README này:</p>
+<div class="codebox"><button class="copy" type="button" aria-live="polite">Sao chép</button><pre><code>python -m venv .venv</code></pre></div>
+<p>Kích hoạt môi trường trước khi cài dependency. PowerShell dùng <code>.venv\Scripts\Activate.ps1</code>; Bash dùng <code>source .venv/bin/activate</code> trên Linux/macOS hoặc <code>source .venv/Scripts/activate</code> trên Git Bash/Windows. Sau khi kích hoạt, chạy:</p>
+<div class="codebox"><button class="copy" type="button" aria-live="polite">Sao chép</button><pre><code>python -m pip install -r lab/config/requirements.txt
+python lab/src/template.py
+python lab/tools/test_lab.py lab/tests/autograder -q -m &quot;not stretch&quot;</code></pre></div>
+<p>Nếu PowerShell chặn activation, dùng trực tiếp <code>.venv\Scripts\python.exe</code> cho các lệnh Python. Starter smoke phải kết thúc không crash; test chức năng ban đầu chưa đạt vì các TODO chưa được làm. Pytest mặc định kiểm <strong>bài học viên</strong>.</p>
+<h2 id="start-cau-truc-va-pham-vi-chinh-sua-5">Cấu trúc và phạm vi chỉnh sửa</h2>
+<div class="codebox"><button class="copy" type="button" aria-live="polite">Sao chép</button><pre><code>README.md
+docs/                # checkpoint, rubric, quy định, hướng dẫn và HTML offline
+lab/                 # code, dữ liệu, cấu hình, test, công cụ và kết quả
+report/individual/   # báo cáo cá nhân theo MSSV_HoTen.md</code></pre></div>
+<p>Chỉ sửa <code>lab/src/template.py</code>; giữ <code>lakehouse_engine.py</code>, dữ liệu và bộ kiểm thử. Đọc <a href="#walkthrough">hướng dẫn</a>, làm <a href="#exercises">bài tập</a>, rồi đối chiếu <a href="#rules">luật</a> và <a href="#submit">cách nộp</a>.</p>
+<h2 id="start-huong-dan-html-offline-va-tu-kiem-frozen-6">Hướng dẫn HTML offline và tự kiểm FROZEN</h2>
+<p>Mở <a href="index.html">docs/guide/index.html</a> trực tiếp trong trình duyệt sau khi tải toàn bộ repo. Giữ index.html, styles.css và app.js cùng thư mục guide; không cần server, CDN hoặc Internet để đọc nội dung và dùng mô phỏng. Hướng dẫn gồm checkpoint, đề bài, rubric, luật, cách đặt tên và mẫu báo cáo. Xem <a href="../visual-guide.md">cách sử dụng</a>.</p>
+<p>Trước khi chạy test và trước khi nộp, kiểm file khóa:</p>
+<div class="codebox"><button class="copy" type="button" aria-live="polite">Sao chép</button><pre><code>python lab/tools/check_frozen.py</code></pre></div>
+<p>FROZEN OK cho biết các file trong <a href="../../lab/config/FROZEN.sha256">lab/config/FROZEN.sha256</a> khớp bản phát hành. Pytest cũng kiểm FROZEN trước khi thu thập test; nếu file khóa bị sửa/mất hoặc manifest hỏng, pytest dừng và chỉ rõ file cần khôi phục. Code học viên trong lab/src/template.py, báo cáo và results không nằm trong danh sách khóa.</p>
+<h2 id="start-gioi-han-mo-phong-7">Giới hạn mô phỏng</h2>
+<p>Engine dùng JSON/JSONL mô phỏng một số khái niệm Iceberg v2/v3; không tạo bảng Iceberg hay Puffin chuẩn để DuckDB/Spark mở trực tiếp. Embedder là test double bằng hash, không phải model Qwen. Xem <a href="#references">phạm vi và nguồn tham khảo</a>. Stretch v2→v3 là tùy chọn +5, tách khỏi 100 điểm core; dùng marker stretch để kiểm riêng.</p>
+<h2 id="start-nguon-cau-truc-8">Nguồn cấu trúc</h2>
+<p>Nguồn quy ước: <a href="https://github.com/khvavuong/skeleton-lab" target="_blank" rel="noopener noreferrer">skeleton-lab</a> và <a href="https://docs.google.com/document/d/1B8_fm3z2rF3puF3ehDucY5ZThoDqWEu2QV7tPaaq13g/edit" target="_blank" rel="noopener noreferrer">quy ước chung</a>. Bài này dùng tên khóa K5, level L3/L4, Track2 và Day19 theo quy ước đã ghi trong đề. Tên repo đề bài là <code>K5-L3L4-Track2-Day19-Lakehouse-AI-Data</code> theo quy ước trên.</p>
+<h2 id="start-ben-trong-thu-muc-lab-9">Bên trong thư mục lab</h2>
+<div class="codebox"><button class="copy" type="button" aria-live="polite">Sao chép</button><pre><code>lab/
+├── src/             # chỉ sửa template.py khi làm bài
+├── raw-data/        # dữ liệu tổng hợp
+├── tests/           # autograder và kiểm tra biên/FROZEN
+├── config/          # requirements.txt, pytest.ini, FROZEN.sha256
+├── tools/           # chạy test, kiểm FROZEN, dựng HTML
+└── results/         # log và manifest do học viên tạo</code></pre></div>
+<p>Code học viên nằm tại lab/src/template.py. Bộ test và dữ liệu được cấp giữ trong lab; hướng dẫn và quy định ở docs. Báo cáo vẫn dùng report/individual/MSSV_HoTen.md tại root repo để giữ quy ước nộp bài.</p>
+<h2 id="start-cac-lenh-thuong-dung-10">Các lệnh thường dùng</h2>
+<div class="codebox"><button class="copy" type="button" aria-live="polite">Sao chép</button><pre><code>python lab/tools/check_frozen.py
+python lab/src/template.py
+python lab/tools/test_lab.py lab/tests/autograder -q -m &quot;not stretch&quot;
+python lab/tools/test_lab.py lab/tests/test_edge_cases.py lab/tests/test_frozen.py -q</code></pre></div>
+<p>lab/tools/test_lab.py tự chọn lab/config/pytest.ini và root repo. Dùng lệnh này khi tự kiểm để có cùng cấu hình trên Windows và Linux; pytest luôn kiểm bài học viên trừ khi coach chọn reference trong bản supporter. Học viên chỉ sửa lab/src/template.py, báo cáo và kết quả theo docs/RULES.md.</p><p class="page-end">Lab 19 · Hướng dẫn offline · Các ô checklist chỉ giúp tự theo dõi, không xác nhận điểm.</p></article>
+<article class="page" id="checkpoints" data-title="Các checkpoint"><div class="source">Nội dung từ <a href="../../docs/CHECKPOINTS.md">docs/CHECKPOINTS.md</a></div><h1 id="checkpoints-checkpoints-lab-19-1">Checkpoints — Lab 19</h1>
+<p><strong>Bài cá nhân.</strong> Thực hiện từ root repo; đi theo CP0 rồi CP1–CP5. Quỹ thời gian: 2 phút setup + 95 phút core + 13 phút tự kiểm = 110 phút. Chi tiết ở <a href="#walkthrough">hướng dẫn</a>.</p>
+<h2 id="checkpoints-cp0-chuan-bi-moi-truong-2-phut-2">CP0 — Chuẩn bị môi trường (2 phút)</h2>
+<ul>
+<li><strong>Mục tiêu:</strong> chạy được starter trước khi sửa TODO.
+</li>
+<li><strong>Cần làm:</strong> cài requirements, chạy <code>python lab/tools/check_frozen.py</code>, chạy <code>python lab/src/template.py</code>, đổi tên mẫu báo cáo.
+</li>
+<li><strong>Sản phẩm:</strong> môi trường Python, thông tin học viên trong báo cáo.
+</li>
+<li><strong>Cần hiểu:</strong> smoke chạy sạch không đồng nghĩa các hàm đã đúng.
+</li>
+<li><strong>Tự kiểm tra:</strong> FROZEN OK; smoke không crash; pytest mặc định chọn bài học viên và báo các TODO chưa đạt.
+</li></ul>
+<h2 id="checkpoints-cp1-time-travel-va-run-manifest-25-phut-3">CP1 — Time Travel và Run Manifest (25 phút)</h2>
+<ul>
+<li><strong>Mục tiêu:</strong> Snapshot xác định một phiên bản dữ liệu. Run manifest ghim snapshot cùng model, dimension, prompt và index để truy lại đầu vào của một lượt chạy. Đọc snapshot cũ là time travel; thao tác đọc đó không thay đổi con trỏ snapshot hiện tại.
+</li>
+<li><strong>Cần làm:</strong> sửa <code>build_run_manifest, run_time_travel_proof</code> trong <code>lab/src/template.py</code>. Nạp corpus v1, ghi manifest, cập nhật v2 rồi đọc lại snapshot đã ghim từ manifest trên đĩa.
+</li>
+<li><strong>Sản phẩm:</strong> code và log kiểm tra M1; giải thích và đường dẫn bằng chứng trong báo cáo.
+</li>
+<li><strong>Cần hiểu:</strong> Snapshot xác định một phiên bản dữ liệu. Run manifest ghim snapshot cùng model, dimension, prompt và index để truy lại đầu vào của một lượt chạy. Đọc snapshot cũ là time travel; thao tác đọc đó không thay đổi con trỏ snapshot hiện tại.
+</li>
+<li><strong>Tự kiểm tra:</strong> <code>python lab/tools/test_lab.py lab/tests/autograder -k m1 -q</code>. Đọc được 1.5% ở snapshot cũ và 2.0% ở latest; current snapshot vẫn là v2.
+</li></ul>
+<h2 id="checkpoints-cp2-direct-path-va-catalog-15-phut-4">CP2 — Direct Path và Catalog (15 phút)</h2>
+<ul>
+<li><strong>Mục tiêu:</strong> DirectPathTableReader của lab chỉ đọc metadata. Catalog quản lý con trỏ đến metadata mới và kiểm phiên bản trước khi commit. Engine dùng file metadata riêng cho từng lần thử, khóa writer cục bộ và thay catalog bằng os.replace; đây là cơ chế mô phỏng trên filesystem cục bộ.
+</li>
+<li><strong>Cần làm:</strong> sửa <code>run_direct_vs_catalog_drill</code> trong <code>lab/src/template.py</code>. Đọc trực tiếp, thử ghi trực tiếp và ghi thêm một chunk qua catalog.
+</li>
+<li><strong>Sản phẩm:</strong> code và log kiểm tra M2; giải thích và đường dẫn bằng chứng trong báo cáo.
+</li>
+<li><strong>Cần hiểu:</strong> DirectPathTableReader của lab chỉ đọc metadata. Catalog quản lý con trỏ đến metadata mới và kiểm phiên bản trước khi commit. Engine dùng file metadata riêng cho từng lần thử, khóa writer cục bộ và thay catalog bằng os.replace; đây là cơ chế mô phỏng trên filesystem cục bộ.
+</li>
+<li><strong>Tự kiểm tra:</strong> <code>python lab/tools/test_lab.py lab/tests/autograder -k m2 -q</code>. Direct path đọc 8 dòng và từ chối ghi; catalog ghi được dòng thứ 9, snapshot tiến lên.
+</li></ul>
+<h2 id="checkpoints-cp3-delete-but-still-there-20-phut-5">CP3 — Delete-But-Still-There (20 phút)</h2>
+<ul>
+<li><strong>Mục tiêu:</strong> Xóa logic làm dòng biến mất khỏi snapshot mới nhưng snapshot cũ vẫn có thể tham chiếu file gốc. Expire loại snapshot khỏi metadata hiện hành; remove_orphan_files mới xóa file không còn được snapshot sống nào tham chiếu. Trong bài này, chunk thu hồi được ghi ở file riêng để quan sát ba bước.
+</li>
+<li><strong>Cần làm:</strong> sửa <code>run_delete_but_still_there_drill</code> trong <code>lab/src/template.py</code>. Kiểm tra latest, snapshot cũ và file vật lý trước/sau logical delete, expire và cleanup.
+</li>
+<li><strong>Sản phẩm:</strong> code và log kiểm tra M3; giải thích và đường dẫn bằng chứng trong báo cáo.
+</li>
+<li><strong>Cần hiểu:</strong> Xóa logic làm dòng biến mất khỏi snapshot mới nhưng snapshot cũ vẫn có thể tham chiếu file gốc. Expire loại snapshot khỏi metadata hiện hành; remove_orphan_files mới xóa file không còn được snapshot sống nào tham chiếu. Trong bài này, chunk thu hồi được ghi ở file riêng để quan sát ba bước.
+</li>
+<li><strong>Tự kiểm tra:</strong> <code>python lab/tools/test_lab.py lab/tests/autograder -k m3 -q</code>. Sau delete: latest không có chunk, snapshot cũ và file vẫn còn. Sau expire: API qua catalog không đọc snapshot cũ. Sau cleanup: file thu hồi không còn.
+</li></ul>
+<h2 id="checkpoints-cp4-hash-keyed-incremental-re-embed-25-phut-6">CP4 — Hash-Keyed Incremental Re-Embed (25 phút)</h2>
+<ul>
+<li><strong>Mục tiêu:</strong> Khóa (chunk_hash, model_id, dimension) cho biết một vector đã được tính cho nội dung và cấu hình nào. Giữ các hàng vector cũ cho phép tồn tại song song hai dimension khi cutover. Embedder của bài tạo vector xác định từ hash để kiểm số lần gọi, không tải model Qwen hay tạo embedding ngữ nghĩa.
+</li>
+<li><strong>Cần làm:</strong> sửa <code>reembed_incremental</code> trong <code>lab/src/template.py</code>. Nhúng corpus v1 ở 64d, cập nhật v2 ở 64d rồi chuyển sang 128d; giữ dữ liệu vector cũ.
+</li>
+<li><strong>Sản phẩm:</strong> code và log kiểm tra M4; giải thích và đường dẫn bằng chứng trong báo cáo.
+</li>
+<li><strong>Cần hiểu:</strong> Khóa (chunk_hash, model_id, dimension) cho biết một vector đã được tính cho nội dung và cấu hình nào. Giữ các hàng vector cũ cho phép tồn tại song song hai dimension khi cutover. Embedder của bài tạo vector xác định từ hash để kiểm số lần gọi, không tải model Qwen hay tạo embedding ngữ nghĩa.
+</li>
+<li><strong>Tự kiểm tra:</strong> <code>python lab/tools/test_lab.py lab/tests/autograder -k m4 -q</code>. Số lần gọi lần lượt là 8, 2 và 8; tổng 18 hàng vector, đồng thời có 64d và 128d.
+</li></ul>
+<h2 id="checkpoints-cp5-partition-pruning-10-phut-7">CP5 — Partition Pruning (10 phút)</h2>
+<ul>
+<li><strong>Mục tiêu:</strong> Partition summary giúp bỏ qua file chắc chắn không phù hợp trước khi đọc dữ liệu. Trong lab, bucket dùng hash ổn định MD5 và truncate lấy tiền tố để quan sát cơ chế pruning. Đây không phải implementation bucket tương thích Iceberg production.
+</li>
+<li><strong>Cần làm:</strong> sửa <code>run_partition_pruning_drill</code> trong <code>lab/src/template.py</code>. Tạo bốn file theo bưu cục; giải thích plan khi lọc HN-CG và vùng HN.
+</li>
+<li><strong>Sản phẩm:</strong> code và log kiểm tra M5; giải thích và đường dẫn bằng chứng trong báo cáo.
+</li>
+<li><strong>Cần hiểu:</strong> Partition summary giúp bỏ qua file chắc chắn không phù hợp trước khi đọc dữ liệu. Trong lab, bucket dùng hash ổn định MD5 và truncate lấy tiền tố để quan sát cơ chế pruning. Đây không phải implementation bucket tương thích Iceberg production.
+</li>
+<li><strong>Tự kiểm tra:</strong> <code>python lab/tools/test_lab.py lab/tests/autograder -k m5 -q</code>. Plan có 4 file, bỏ qua ít nhất 2 file và trả đúng CHUNK-COD-01A, CHUNK-COD-01B.
+</li></ul>
+<h2 id="checkpoints-tu-kiem-va-nop-13-phut-8">Tự kiểm và nộp (13 phút)</h2>
+<ul>
+<li><strong>Mục tiêu:</strong> giữ bằng chứng gắn với đúng code đã nộp.
+</li>
+<li><strong>Cần làm:</strong> chạy lại <code>python lab/tools/check_frozen.py</code>, autograder và tests, lưu log trong lab/results, hoàn thiện báo cáo, commit và push.
+</li>
+<li><strong>Sản phẩm:</strong> repo cá nhân và link LMS theo <a href="#submit">docs/SUBMISSION.md</a>.
+</li>
+<li><strong>Cần hiểu:</strong> exit code, số test, điểm rubric và kết quả vấn đáp là các thông tin khác nhau.
+</li>
+<li><strong>Tự kiểm tra:</strong> checklist nộp bài hoàn tất; các mục chưa đạt được khai rõ, không sửa log hoặc test để làm xanh.
+</li></ul>
+<h2 id="checkpoints-s1-stretch-v2v3-tuy-chon-ngoai-110-phut-9">S1 — Stretch v2→v3 (tùy chọn, ngoài 110 phút)</h2>
+<ul>
+<li><strong>Mục tiêu:</strong> quan sát nâng phiên bản và sidecar xóa trong engine mô phỏng.
+</li>
+<li><strong>Cần làm:</strong> hoàn thiện TODO7 <code>run_v2_to_v3_upgrade_drill</code> và chạy <code>python lab/tools/test_lab.py lab/tests/autograder -m stretch -q</code>.
+</li>
+<li><strong>Sản phẩm:</strong> code, log S1 và giải thích trong báo cáo.
+</li>
+<li><strong>Cần hiểu:</strong> file JSON sidecar mô phỏng vai trò của deletion vector; không phải file Puffin chuẩn.
+</li>
+<li><strong>Tự kiểm tra:</strong> đọc snapshot cũ được 8 dòng, snapshot mới 7 dòng, có row ID và sidecar; hai test stretch đạt. Bonus +5 tách riêng, bỏ qua stretch không chặn 100 điểm core.
+</li></ul><p class="page-end">Lab 19 · Hướng dẫn offline · Các ô checklist chỉ giúp tự theo dõi, không xác nhận điểm.</p></article>
+<article class="page" id="walkthrough" data-title="Hướng dẫn từng bước"><div class="source">Nội dung từ <a href="../../docs/student_guide.md">docs/student_guide.md</a></div><h1 id="walkthrough-huong-dan-thuc-hanh-chi-tiet-student-guide-lab-19-lakehouse-ai-data-management-1">Hướng Dẫn Thực Hành Chi Tiết (Student Guide) — LAB 19: Lakehouse &amp; AI Data Management</h1>
+<blockquote><p><strong>Thời lượng Lab:</strong> <code>15:45 – 17:35</code> (110 phút) — Thứ Năm 03/12, Phòng H201 &amp; H202 <strong>Cấu trúc thời gian:</strong> <strong>Core Tasks (M1–M5): ≤ 95 phút (Bắt buộc để Pass)</strong> · <strong>Setup: 2 phút · Buffer tự kiểm tra: 13 phút</strong> · <strong>Stretch Task (S1): Nâng cấp Iceberg v2 → v3 &amp; đối chiếu DuckDB SQL</strong> <strong>Bài cá nhân. File bài làm chính:</strong> <code>lab/src/template.py</code> (không sửa <code>lakehouse_engine.py</code>) · <strong>Notebook tương tác:</strong> <code>lab/src/lab19_lakehouse_walkthrough.ipynb</code> <strong>Lưu ý Zero-Key:</strong> Bài demo Google Cloud Skills Boost <strong><code>GSP1040</code></strong> (BigLake) lúc <code>15:05–15:20</code> chỉ dành cho <strong>Giảng viên trình diễn trực tiếp</strong>; bạn <strong>KHÔNG cần tài khoản Google Cloud hay bất kỳ API key nào</strong> để hoàn thành LAB 19 và chạy các test core và stretch trên laptop!</p></blockquote>
+<hr>
+<h2 id="walkthrough-buoc-0-bat-dau-tu-root-2-phut-2">Bước 0 — Bắt đầu từ root (2 phút)</h2>
+<p>Root là thư mục chứa README.md, docs, lab và report. Cài dependency bằng <code>python -m pip install -r lab/config/requirements.txt</code>, chạy <code>python lab/src/template.py</code>, rồi chạy <code>python lab/tools/test_lab.py lab/tests/autograder -q</code>. Smoke phải không crash; 10 test chức năng ban đầu chưa đạt vì TODO chưa được làm. Không dùng kết quả mẫu của đề làm bằng chứng đã chạy.</p>
+<h2 id="walkthrough-milestone-1-core-25-phut-15-4716-12-trong-tam-1-time-travel-proof-run-manifest-3">Milestone 1 (CORE · 25 phút · 15:47–16:12 · TRỌNG TÂM #1): Time-Travel Proof &amp; Run Manifest</h2>
+<h3 id="walkthrough-muc-tieu-4">Mục tiêu</h3>
+<p>Tái hiện sự cố trả lời sai chính sách COD của Trợ lý Vận hành LogiX-VN: nâng bảng từ chính sách v1 (<code>1.5%</code>) lên v2 (<code>2.0%</code>), sau đó đọc <strong><code>run_manifest.json</code></strong> để dựng lại chính xác 100% đầu vào index ngày hôm qua mà <strong>không làm rollback bảng hiện tại</strong>.</p>
+<h3 id="walkthrough-huong-dan-tung-buoc-todo-1-todo-2-5">Hướng dẫn từng bước (<code>TODO 1</code> &amp; <code>TODO 2</code>)</h3>
+<ol start="1">
+<li><strong><code>build_run_manifest(...)</code> (<code>TODO 1</code>):</strong>
+<ul>
+<li>Trả về một dictionary JSON hợp lệ chứa đầy đủ các trường bắt buộc của hợp đồng tái lập:
+</li></ul>
+</li></ol>
+<p><code>run_id</code>, <code>table</code> (<code>table_name</code>), <code>snapshot_id</code> (kiểu <code>int</code>), <code>model_id</code>, <code>dimension</code> (kiểu <code>int</code>), <code>prompt_version</code>, <code>index_version</code>.</p>
+<ol start="2">
+<li><strong><code>run_time_travel_proof(warehouse_dir)</code> (<code>TODO 2</code>):</strong>
+<ul>
+<li>Xác định thư mục <code>base_dir = Path(warehouse_dir)</code> (nếu <code>None</code>, tạo thư mục tạm bằng <code>tempfile.mkdtemp()</code>).
+</li>
+<li>Khởi tạo <code>catalog = LocalIcebergCatalog(base_dir)</code> và tạo bảng <code>table = catalog.create_table(&quot;logix.policy_chunks&quot;, format_version=2)</code>.
+</li>
+<li>Đọc <code>RAW_DATA_DIR / &quot;logix_corpus_v1.json&quot;</code>, gắn <code>r[&quot;chunk_hash&quot;] = compute_chunk_hash(r[&quot;text&quot;])</code> cho từng chunk, gọi <code>snap_v1, _ = table.append_rows(v1_rows)</code>.
+</li>
+<li>Gọi <code>build_run_manifest(&quot;run-20261202-1610-001&quot;, &quot;logix.policy_chunks&quot;, snap_v1)</code> và ghi xuống tệp <code>manifest_path = base_dir / &quot;run_manifest.json&quot;</code>.
+</li>
+<li>Đọc <code>RAW_DATA_DIR / &quot;logix_corpus_v2_update.json&quot;</code> (cũng gắn <code>chunk_hash</code> cho từng chunk) và gọi <code>snap_v2 = table.replace_rows_by_key(v2_rows, key_field=&quot;chunk_id&quot;)</code>.
+</li>
+<li><strong>Bước Time Travel:</strong> Đọc ngược <code>manifest_path</code> từ đĩa bằng <code>json.loads(...)</code>, gọi <code>historical_rows = table.read_rows(snapshot_id=loaded_manifest[&quot;snapshot_id&quot;])</code>, và đọc song song <code>latest_rows = table.read_rows()</code>.
+</li>
+<li>Trích xuất đoạn text của <code>CHUNK-COD-01A</code> ở cả hai bản (<code>historical_cod_text</code> chứa <code>&quot;1.5%&quot;</code>, <code>latest_cod_text</code> chứa <code>&quot;2.0%&quot;</code>), kiểm tra <code>table.current_snapshot_id == snap_v2</code> (chứng minh Time Travel không rollback bảng!), và trả về đủ 8 khóa theo docstring.
+</li></ul>
+</li></ol>
+<h3 id="walkthrough-kiem-chung-milestone-1-6">Kiểm chứng Milestone 1</h3>
+<div class="codebox"><button class="copy" type="button" aria-live="polite">Sao chép</button><pre><code>python lab/tools/test_lab.py lab/tests/autograder/test_lab.py -k &quot;m1&quot; -v</code></pre></div>
+<p>Kỳ vọng: <strong>2/2 PASSED</strong>.</p>
+<hr>
+<h2 id="walkthrough-milestone-2-core-15-phut-16-1216-27-direct-path-read-only-vs-catalog-read-write-7">Milestone 2 (CORE · 15 phút · 16:12–16:27): Direct Path (Read-Only) vs. Catalog Read/Write</h2>
+<h3 id="walkthrough-muc-tieu-8">Mục tiêu</h3>
+<p>Chứng minh rạch ròi vai trò Control Plane của Catalog: đọc trực tiếp bằng đường dẫn <code>metadata.json</code> (<code>DirectPathTableReader</code>) chỉ đọc được và <strong>chặn mọi lệnh ghi</strong>, trong khi đi qua <code>LocalIcebergCatalog</code> cho phép ghi atomic tạo snapshot mới.</p>
+<h3 id="walkthrough-huong-dan-tung-buoc-todo-3-run-direct-vs-catalog-drill-9">Hướng dẫn từng bước (<code>TODO 3</code> — <code>run_direct_vs_catalog_drill</code>)</h3>
+<ol start="1">
+<li>Tạo <code>LocalIcebergCatalog(base_dir)</code>, tạo bảng <code>&quot;logix.policy_chunks&quot;</code> và nạp 8 chunks từ <code>logix_corpus_v1.json</code> → lưu <code>snap_before</code>.
+</li>
+<li><strong>Đọc trực tiếp theo path:</strong>
+<ul>
+<li>Khởi tạo <code>direct_reader = DirectPathTableReader(table.metadata_path)</code>.
+</li>
+<li>Đọc <code>direct_rows = direct_reader.read_rows()</code> (<code>direct_read_count == 8</code>).
+</li>
+<li>Thử gọi <code>direct_reader.write_rows([{&quot;chunk_id&quot;: &quot;X&quot;, &quot;text&quot;: &quot;fail&quot;}])</code> bên trong <code>try ... except PermissionError:</code> để ghi nhận <code>direct_write_blocked = True</code>.
+</li></ul>
+</li>
+<li><strong>Đọc &amp; ghi qua Catalog:</strong>
+<ul>
+<li>Mở lại bảng bằng <code>cat_table = catalog.load_table(&quot;logix.policy_chunks&quot;)</code>.
+</li>
+<li>Gọi <code>snap_after, _ = cat_table.append_rows([extra_chunk])</code> để thêm 1 chunk mới.
+</li>
+<li>Đọc lại <code>after_rows = cat_table.read_rows()</code> (<code>catalog_count_after_write == 9</code>) và kiểm tra <code>catalog_snapshot_advanced = (snap_after &gt; snap_before)</code>.
+</li></ul>
+</li></ol>
+<h3 id="walkthrough-kiem-chung-milestone-2-10">Kiểm chứng Milestone 2</h3>
+<div class="codebox"><button class="copy" type="button" aria-live="polite">Sao chép</button><pre><code>python lab/tools/test_lab.py lab/tests/autograder/test_lab.py -k &quot;m2&quot; -v</code></pre></div>
+<p>Kỳ vọng: <strong>1/1 PASSED</strong>.</p>
+<hr>
+<h2 id="walkthrough-milestone-3-core-20-phut-16-2716-47-trong-tam-2-delete-but-still-there-11">Milestone 3 (CORE · 20 phút · 16:27–16:47 · TRỌNG TÂM #2): Delete-But-Still-There</h2>
+<h3 id="walkthrough-muc-tieu-12">Mục tiêu</h3>
+<p>Chứng minh bằng <code>Path.exists()</code> trên ổ đĩa thực tế rằng <code>DELETE</code> chỉ xóa logic ở snapshot mới nhất; tài liệu thu hồi <code>CHUNK-RECALL-01</code> vẫn đọc được ở snapshot cũ và file vật lý vẫn nằm trên đĩa cho tới khi chạy đủ <strong><code>expire_snapshots(keep_last=1)</code></strong> + <strong><code>remove_orphan_files()</code></strong>.</p>
+<h3 id="walkthrough-huong-dan-tung-buoc-todo-4-run-delete-but-still-there-drill-13">Hướng dẫn từng bước (<code>TODO 4</code> — <code>run_delete_but_still_there_drill</code>)</h3>
+<ol start="1">
+<li>Tạo bảng <code>&quot;logix.policy_chunks&quot;</code>, nạp 8 chunks từ <code>logix_corpus_v1.json</code>.
+</li>
+<li>Nạp riêng <code>RAW_DATA_DIR / &quot;logix_recalled_chunk.json&quot;</code> trong <strong>một commit riêng</strong> để nó nằm trong tệp vật lý <code>recall_file</code>:
+</li></ol>
+<div class="codebox"><button class="copy" type="button" aria-live="polite">Sao chép</button><pre><code>   snap_before_delete, recall_file = table.append_rows(recalled_rows)</code></pre></div>
+<ol start="3">
+<li><strong>Pha 1 — Logical DELETE:</strong> Gọi <code>table.logical_delete([&quot;CHUNK-RECALL-01&quot;])</code>. Kiểm tra:
+<ul>
+<li><code>present_in_latest</code>: <code>&quot;CHUNK-RECALL-01&quot;</code> có còn trong <code>table.read_rows()</code> không? (<code>False</code>)
+</li>
+<li><code>present_in_prior_snapshot</code>: <code>&quot;CHUNK-RECALL-01&quot;</code> có còn trong <code>table.read_rows(snapshot_id=snap_before_delete)</code> không? (<code>True</code>!)
+</li>
+<li><code>physical_file_exists_after_delete = recall_file.exists()</code> (<code>True</code>!)
+</li></ul>
+</li>
+<li><strong>Pha 2 — Expire Snapshots:</strong> Gọi <code>table.expire_snapshots(keep_last=1)</code>.
+<ul>
+<li>Thử đọc <code>table.read_rows(snapshot_id=snap_before_delete)</code> trong <code>try ... except KeyError:</code> → xác nhận <code>prior_snapshot_readable_after_expire = False</code>.
+</li>
+<li>Kiểm tra <code>physical_file_exists_after_expire_before_orphan = recall_file.exists()</code> (vẫn <code>True</code> vì chưa chạy orphan cleanup!).
+</li></ul>
+</li>
+<li><strong>Pha 3 — Orphan Cleanup:</strong> Gọi <code>removed_orphans = table.remove_orphan_files()</code>.
+<ul>
+<li>Kiểm tra <code>physical_file_exists_after_orphan_cleanup = recall_file.exists()</code> → lúc này mới thật sự là <strong><code>False</code></strong>!
+</li></ul>
+</li></ol>
+<h3 id="walkthrough-kiem-chung-milestone-3-14">Kiểm chứng Milestone 3</h3>
+<div class="codebox"><button class="copy" type="button" aria-live="polite">Sao chép</button><pre><code>python lab/tools/test_lab.py lab/tests/autograder/test_lab.py -k &quot;m3&quot; -v</code></pre></div>
+<p>Kỳ vọng: <strong>2/2 PASSED</strong>.</p>
+<hr>
+<h2 id="walkthrough-milestone-4-core-25-phut-16-4717-12-trong-tam-3-hash-keyed-incremental-re-embed-15">Milestone 4 (CORE · 25 phút · 16:47–17:12 · TRỌNG TÂM #3): Hash-Keyed Incremental Re-Embed</h2>
+<h3 id="walkthrough-muc-tieu-16">Mục tiêu</h3>
+<p>Chứng minh khi sửa 1 trong 4 tài liệu (chỉ 2 trong 8 chunks đổi <code>content_hash</code>), hệ thống chỉ gọi embedder <strong>đúng 2 lần</strong>, và khi nâng cấp chiều MRL từ <code>64</code> lên <code>128</code>, cả hai tập vector cùng tồn tại song song dưới khóa <code>(chunk_hash, model_id, dimension)</code>.</p>
+<h3 id="walkthrough-huong-dan-tung-buoc-todo-5-reembed-incremental-17">Hướng dẫn từng bước (<code>TODO 5</code> — <code>reembed_incremental</code>)</h3>
+<ol start="1">
+<li>Tạo tập khóa đã có:
+</li></ol>
+<div class="codebox"><button class="copy" type="button" aria-live="polite">Sao chép</button><pre><code>   seen_keys = {
+       (str(row[&quot;chunk_hash&quot;]), str(row[&quot;model_id&quot;]), int(row[&quot;dimension&quot;]))
+       for row in existing_embeddings
+   }</code></pre></div>
+<ol start="2">
+<li>Sao chép toàn bộ dòng cũ sang danh sách kết quả <code>output = list(existing_embeddings)</code> (<strong>TUYỆT ĐỐI KHÔNG</strong> tạo danh sách rỗng làm mất vector cũ khi cutover!).
+</li>
+<li>Duyệt từng <code>chunk</code> trong <code>chunks</code>:
+<ul>
+<li>Lấy <code>c_hash = chunk.get(&quot;chunk_hash&quot;) or compute_chunk_hash(chunk[&quot;text&quot;])</code>.
+</li>
+<li>Tạo khóa <code>key = (str(c_hash), str(model_id), int(dimension))</code>.
+</li>
+<li>Nếu <code>key in seen_keys</code>: <code>continue</code> (tái sử dụng vector cũ, <strong>không gọi <code>embedder.embed()</code></strong>!).
+</li>
+<li>Nếu chưa có: gọi <code>vec = embedder.embed(chunk[&quot;text&quot;], dimension=int(dimension))</code>, thêm bản ghi mới vào <code>output</code> và thêm <code>key</code> vào <code>seen_keys</code>.
+</li></ul>
+</li>
+<li>Trả về <code>output</code>. Hàm <code>run_hash_keyed_reembed_drill()</code> đã được nối sẵn cho bạn để kiểm tra cả 3 lượt (<code>initial=8</code>, <code>incremental=2</code>, <code>cutover_dim128=8</code>, tổng <code>18</code> dòng).
+</li></ol>
+<h3 id="walkthrough-kiem-chung-milestone-4-18">Kiểm chứng Milestone 4</h3>
+<div class="codebox"><button class="copy" type="button" aria-live="polite">Sao chép</button><pre><code>python lab/tools/test_lab.py lab/tests/autograder/test_lab.py -k &quot;m4&quot; -v</code></pre></div>
+<p>Kỳ vọng: <strong>2/2 PASSED</strong>.</p>
+<hr>
+<h2 id="walkthrough-milestone-5-core-10-phut-17-1217-22-partition-pruning-bucket-truncate-19">Milestone 5 (CORE · 10 phút · 17:12–17:22): Partition Pruning (<code>bucket</code> + <code>truncate</code>)</h2>
+<h3 id="walkthrough-muc-tieu-20">Mục tiêu</h3>
+<p>Tổ chức bảng theo phân vùng <code>bucket(4, depot_id)</code> và <code>truncate(2, region)</code> để truy vấn lọc <code>HN-CG</code> bỏ qua ít nhất 2 trong 4 data files ngay ở tầng Manifest.</p>
+<h3 id="walkthrough-huong-dan-tung-buoc-todo-6-run-partition-pruning-drill-21">Hướng dẫn từng bước (<code>TODO 6</code> — <code>run_partition_pruning_drill</code>)</h3>
+<ol start="1">
+<li>Tạo bảng <code>&quot;logix.policy_chunks_partitioned&quot;</code> với <code>partition_spec={&quot;depot_buckets&quot;: 4, &quot;region_truncate&quot;: 2}</code>.
+</li>
+<li>Nhóm 8 chunks từ <code>logix_corpus_v1.json</code> theo <code>depot_id</code> (4 nhóm: <code>HN-CG</code>, <code>HN-DD</code>, <code>SG-Q1</code>, <code>DN-HC</code>) và gọi <code>table.append_rows(depot_rows)</code> cho từng nhóm (tạo 4 data files riêng theo từng phân vùng).
+</li>
+<li>Gọi <code>plan = table.explain_pruning(region_prefix=&quot;HN&quot;, depot_id=&quot;HN-CG&quot;)</code> và trả về <code>total_files</code>, <code>files_scanned</code>, <code>files_pruned</code> và <code>matched_chunk_ids</code> đã sắp xếp.
+</li></ol>
+<h3 id="walkthrough-kiem-chung-milestone-5-22">Kiểm chứng Milestone 5</h3>
+<div class="codebox"><button class="copy" type="button" aria-live="polite">Sao chép</button><pre><code>python lab/tools/test_lab.py lab/tests/autograder/test_lab.py -k &quot;m5&quot; -v</code></pre></div>
+<p>Kỳ vọng: <strong>1/1 PASSED</strong>.</p>
+<hr>
+<h2 id="walkthrough-stretch-task-s1-tich-hop-nang-cao-ngoai-quy-95-phut-iceberg-v2-v3-upgrade-duckdb-parity-23">⭐ Stretch Task S1 (Tích Hợp / Nâng Cao · Ngoài Quỹ 95 Phút): Iceberg v2 → v3 Upgrade &amp; DuckDB Parity</h2>
+<h3 id="walkthrough-huong-dan-todo-7-run-v2-to-v3-upgrade-drill-24">Hướng dẫn (<code>TODO 7</code> — <code>run_v2_to_v3_upgrade_drill</code>)</h3>
+<ol start="1">
+<li>Tạo bảng <code>&quot;logix.policy_v2_to_v3&quot;</code> ở <code>format_version=2</code>, nạp 8 chunks từ <code>logix_corpus_v1.json</code> → <code>snap_v2</code>.
+</li>
+<li>Gọi <code>table.upgrade_to_v3()</code> (nâng metadata lên <code>format-version: 3</code>, bật Row Lineage <code>_row_id</code>).
+</li>
+<li>Gọi <code>snap_v3 = table.logical_delete([&quot;CHUNK-SLA-04B&quot;])</code> — ở v3, engine tự động sinh tệp <strong>sidecar JSON mô phỏng Puffin Deletion Vector</strong> (<code>puffin/dv-*.json</code>).
+</li>
+<li>Đọc song song <code>table.read_rows(snapshot_id=snap_v2)</code> (8 dòng) và <code>table.read_rows(snapshot_id=snap_v3)</code> (7 dòng, đều mang <code>_row_id</code>), xác minh có ít nhất 1 tệp <code>puffin/dv-*.json</code> trên đĩa.
+</li>
+<li>Mở thêm <a href="../references/duckdb/iceberg_duckdb_reference.sql"><code>docs/references/duckdb/iceberg_duckdb_reference.sql</code></a> để đối chiếu cú pháp SQL chuẩn của DuckDB Iceberg 1.5.3 (<code>AT (VERSION =&gt; ...)</code>, <code>MERGE INTO</code>, <code>EXPLAIN</code>).
+</li></ol>
+<h3 id="walkthrough-tong-kiem-tra-toan-bo-lab-19-17-2217-35-buffer-13-phut-25">Tổng kiểm tra toàn bộ LAB 19 (17:22–17:35 Buffer (13 phút))</h3>
+<div class="codebox"><button class="copy" type="button" aria-live="polite">Sao chép</button><pre><code>python lab/tools/test_lab.py lab/tests/autograder/ -m &quot;not stretch&quot; -v</code></pre></div>
+<p><strong>Đích đến core:</strong> 8 test autograder đạt với <code>python lab/tools/test_lab.py lab/tests/autograder -m &quot;not stretch&quot; -q</code>. Stretch tùy chọn có 2 test riêng qua <code>python lab/tools/test_lab.py lab/tests/autograder -m stretch -q</code>; bỏ qua stretch không chặn 100 điểm core. Chạy lại <code>lab19_lakehouse_walkthrough.ipynb</code> nếu muốn xem báo cáo trực quan trước giờ Live Verification lúc <code>17:35</code>.</p>
+<h2 id="walkthrough-luu-bang-chung-va-hoan-tat-bai-nop-26">Lưu bằng chứng và hoàn tất bài nộp</h2>
+<h3 id="walkthrough-luu-log-bang-shell-dang-dung-27">Lưu log bằng shell đang dùng</h3>
+<p>PowerShell:</p>
+<div class="codebox"><button class="copy" type="button" aria-live="polite">Sao chép</button><pre><code>python lab/tools/test_lab.py lab/tests/autograder -q -m &quot;not stretch&quot; 2&gt;&amp;1 | Tee-Object -FilePath lab/results/pytest-core.txt
+python lab/tools/test_lab.py lab/tests/test_edge_cases.py lab/tests/test_frozen.py -q 2&gt;&amp;1 | Tee-Object -FilePath lab/results/pytest-edge.txt</code></pre></div>
+<p>Bash:</p>
+<div class="codebox"><button class="copy" type="button" aria-live="polite">Sao chép</button><pre><code>set -o pipefail
+python lab/tools/test_lab.py lab/tests/autograder -q -m &quot;not stretch&quot; 2&gt;&amp;1 | tee lab/results/pytest-core.txt
+python lab/tools/test_lab.py lab/tests/test_edge_cases.py lab/tests/test_frozen.py -q 2&gt;&amp;1 | tee lab/results/pytest-edge.txt</code></pre></div>
+<p>Đọc summary và exit code; Tee-Object/tee chỉ lưu output, không biến test lỗi thành đạt. Khi chọn test không khớp sẽ có deselected, không phải minh chứng đã hoàn thành milestone.</p>
+<h3 id="walkthrough-giu-manifest-do-m1-tao-ra-28">Giữ manifest do M1 tạo ra</h3>
+<p>Từ root chạy lệnh sau sau khi hoàn thiện M1. Warehouse được tạo trong thư mục tạm, manifest được sao chép nguyên trạng từ kết quả chạy vào lab/results:</p>
+<div class="codebox"><button class="copy" type="button" aria-live="polite">Sao chép</button><pre><code>python -c &quot;import sys,tempfile,shutil; from pathlib import Path; sys.path.insert(0,&#x27;lab/src&#x27;); import template; result=template.run_time_travel_proof(Path(tempfile.mkdtemp(prefix=&#x27;lab19_&#x27;))); shutil.copyfile(result[&#x27;manifest_path&#x27;],&#x27;lab/results/run_manifest.json&#x27;)&quot;</code></pre></div>
+<p>Nếu dùng notebook, mở lab/src/lab19_lakehouse_walkthrough.ipynb bằng kernel đã cài requirements, chạy từ đầu và kiểm tra từng kết quả. Các cell core chạy riêng với stretch; chạy lại kernel tạo warehouse tạm mới. Không nộp output chưa chạy hoặc output chứa đường dẫn/thông tin riêng không cần thiết.</p>
+<p>Xem <a href="#submit">docs/SUBMISSION.md</a> để đặt tên repo/báo cáo và nộp link LMS; <a href="#rubric">docs/RUBRIC.md</a> quyết định điểm, <a href="#rules">docs/RULES.md</a> quy định AI và bằng chứng. Hạn nộp 23:59 GMT+7 ngày lab; kiểm tra tại lớp đến 18:00 không thay deadline nộp.</p>
+<h2 id="walkthrough-doc-huong-dan-offline-va-kiem-tra-file-khoa-29">Đọc hướng dẫn offline và kiểm tra file khóa</h2>
+<p>Mở <a href="index.html">bản HTML</a> trực tiếp trên máy, giữ ba file trong guide cùng nhau. Bản HTML có mục lục, tìm nội dung tiếng Việt có/không dấu, sáng/tối, sao chép lệnh, checklist tự theo dõi, mô phỏng và chế độ in. Các mô phỏng chỉ giải thích khái niệm, không chạy code bài làm hoặc tạo log nộp.</p>
+<p>Trước khi bắt đầu và trước khi nộp, chạy <code>python lab/tools/check_frozen.py</code>. Kết quả FROZEN OK phải có đủ số file được khóa; nếu CHANGED/MISSING/INVALID, khôi phục từ bản đề và báo TA nếu cần. Không sửa lab/config/FROZEN.sha256. Pytest cũng kiểm trước khi thu thập test, nên lỗi FROZEN phải được xử lý trước khi xem lỗi TODO. Quy định điểm 0 khi sửa file khóa để thay đổi phép chấm nằm trong <a href="#rules">docs/RULES.md</a>.</p><p class="page-end">Lab 19 · Hướng dẫn offline · Các ô checklist chỉ giúp tự theo dõi, không xác nhận điểm.</p></article>
+<article class="page" id="exercises" data-title="Bài tập"><div class="source">Nội dung từ <a href="../../docs/exercises.md">docs/exercises.md</a></div><h1 id="exercises-bai-tap-lab-19-1">Bài tập — Lab 19</h1>
+<p><strong>Bài cá nhân.</strong> Điểm, bonus và điều kiện đạt chỉ quy định tại <a href="#rubric">docs/RUBRIC.md</a>. Hướng dẫn triển khai ở <a href="#walkthrough">student_guide.md</a>; checkpoint ở <a href="#checkpoints">docs/CHECKPOINTS.md</a>. Thực hiện từ root repo, không tạo thêm tầng 02-lab.</p>
+<h2 id="exercises-bai-1-time-travel-va-run-manifest-2">Bài 1 — Time Travel và Run Manifest</h2>
+<p><strong>Đầu ra:</strong> <code>build_run_manifest, run_time_travel_proof</code> trong lab/src/template.py.</p>
+<p>Snapshot xác định một phiên bản dữ liệu. Run manifest ghim snapshot cùng model, dimension, prompt và index để truy lại đầu vào của một lượt chạy. Đọc snapshot cũ là time travel; thao tác đọc đó không thay đổi con trỏ snapshot hiện tại.</p>
+<ol start="1">
+<li>Đọc dữ liệu và contract hàm trong template trước khi sửa.
+</li>
+<li>Nạp corpus v1, ghi manifest, cập nhật v2 rồi đọc lại snapshot đã ghim từ manifest trên đĩa.
+</li>
+<li>Chạy <code>python lab/tools/test_lab.py lab/tests/autograder -k m1 -q</code>, ghi kết quả và giải thích vào báo cáo.
+</li></ol>
+<p><strong>Hoàn thành khi:</strong> Đọc được 1.5% ở snapshot cũ và 2.0% ở latest; current snapshot vẫn là v2.</p>
+<h2 id="exercises-bai-2-direct-path-va-catalog-3">Bài 2 — Direct Path và Catalog</h2>
+<p><strong>Đầu ra:</strong> <code>run_direct_vs_catalog_drill</code> trong lab/src/template.py.</p>
+<p>DirectPathTableReader của lab chỉ đọc metadata. Catalog quản lý con trỏ đến metadata mới và kiểm phiên bản trước khi commit. Engine dùng file metadata riêng cho từng lần thử, khóa writer cục bộ và thay catalog bằng os.replace; đây là cơ chế mô phỏng trên filesystem cục bộ.</p>
+<ol start="1">
+<li>Đọc dữ liệu và contract hàm trong template trước khi sửa.
+</li>
+<li>Đọc trực tiếp, thử ghi trực tiếp và ghi thêm một chunk qua catalog.
+</li>
+<li>Chạy <code>python lab/tools/test_lab.py lab/tests/autograder -k m2 -q</code>, ghi kết quả và giải thích vào báo cáo.
+</li></ol>
+<p><strong>Hoàn thành khi:</strong> Direct path đọc 8 dòng và từ chối ghi; catalog ghi được dòng thứ 9, snapshot tiến lên.</p>
+<h2 id="exercises-bai-3-delete-but-still-there-4">Bài 3 — Delete-But-Still-There</h2>
+<p><strong>Đầu ra:</strong> <code>run_delete_but_still_there_drill</code> trong lab/src/template.py.</p>
+<p>Xóa logic làm dòng biến mất khỏi snapshot mới nhưng snapshot cũ vẫn có thể tham chiếu file gốc. Expire loại snapshot khỏi metadata hiện hành; remove_orphan_files mới xóa file không còn được snapshot sống nào tham chiếu. Trong bài này, chunk thu hồi được ghi ở file riêng để quan sát ba bước.</p>
+<ol start="1">
+<li>Đọc dữ liệu và contract hàm trong template trước khi sửa.
+</li>
+<li>Kiểm tra latest, snapshot cũ và file vật lý trước/sau logical delete, expire và cleanup.
+</li>
+<li>Chạy <code>python lab/tools/test_lab.py lab/tests/autograder -k m3 -q</code>, ghi kết quả và giải thích vào báo cáo.
+</li></ol>
+<p><strong>Hoàn thành khi:</strong> Sau delete: latest không có chunk, snapshot cũ và file vẫn còn. Sau expire: API qua catalog không đọc snapshot cũ. Sau cleanup: file thu hồi không còn.</p>
+<h2 id="exercises-bai-4-hash-keyed-incremental-re-embed-5">Bài 4 — Hash-Keyed Incremental Re-Embed</h2>
+<p><strong>Đầu ra:</strong> <code>reembed_incremental</code> trong lab/src/template.py.</p>
+<p>Khóa (chunk_hash, model_id, dimension) cho biết một vector đã được tính cho nội dung và cấu hình nào. Giữ các hàng vector cũ cho phép tồn tại song song hai dimension khi cutover. Embedder của bài tạo vector xác định từ hash để kiểm số lần gọi, không tải model Qwen hay tạo embedding ngữ nghĩa.</p>
+<ol start="1">
+<li>Đọc dữ liệu và contract hàm trong template trước khi sửa.
+</li>
+<li>Nhúng corpus v1 ở 64d, cập nhật v2 ở 64d rồi chuyển sang 128d; giữ dữ liệu vector cũ.
+</li>
+<li>Chạy <code>python lab/tools/test_lab.py lab/tests/autograder -k m4 -q</code>, ghi kết quả và giải thích vào báo cáo.
+</li></ol>
+<p><strong>Hoàn thành khi:</strong> Số lần gọi lần lượt là 8, 2 và 8; tổng 18 hàng vector, đồng thời có 64d và 128d.</p>
+<h2 id="exercises-bai-5-partition-pruning-6">Bài 5 — Partition Pruning</h2>
+<p><strong>Đầu ra:</strong> <code>run_partition_pruning_drill</code> trong lab/src/template.py.</p>
+<p>Partition summary giúp bỏ qua file chắc chắn không phù hợp trước khi đọc dữ liệu. Trong lab, bucket dùng hash ổn định MD5 và truncate lấy tiền tố để quan sát cơ chế pruning. Đây không phải implementation bucket tương thích Iceberg production.</p>
+<ol start="1">
+<li>Đọc dữ liệu và contract hàm trong template trước khi sửa.
+</li>
+<li>Tạo bốn file theo bưu cục; giải thích plan khi lọc HN-CG và vùng HN.
+</li>
+<li>Chạy <code>python lab/tools/test_lab.py lab/tests/autograder -k m5 -q</code>, ghi kết quả và giải thích vào báo cáo.
+</li></ol>
+<p><strong>Hoàn thành khi:</strong> Plan có 4 file, bỏ qua ít nhất 2 file và trả đúng CHUNK-COD-01A, CHUNK-COD-01B.</p>
+<h2 id="exercises-stretch-s1-tuy-chon-7">Stretch S1 — Tùy chọn</h2>
+<p>Hoàn thiện TODO7 để mô phỏng nâng v2→v3, xóa một chunk và đọc được snapshot 8/7 dòng. Chạy <code>python lab/tools/test_lab.py lab/tests/autograder -m stretch -q</code>. Bonus +5 nằm ngoài 100 điểm core.</p><p class="page-end">Lab 19 · Hướng dẫn offline · Các ô checklist chỉ giúp tự theo dõi, không xác nhận điểm.</p></article>
+<article class="page" id="demo" data-title="Mô phỏng minh họa"><h1>Xóa khỏi phiên bản hiện tại chưa phải xóa file</h1>
+<p>Chunk thu hồi nằm trong một file riêng. Đi theo bốn giai đoạn để phân biệt khả năng đọc từ latest, từ snapshot cũ qua catalog hiện hành và sự tồn tại của file vật lý.</p>
+<div class="phase-buttons" role="group" aria-label="Giai đoạn xóa"><button type="button" data-phase="0" aria-pressed="false">1. Trước delete</button><button type="button" data-phase="1" aria-pressed="true">2. Logical delete</button><button type="button" data-phase="2" aria-pressed="false">3. Expire snapshot</button><button type="button" data-phase="3" aria-pressed="false">4. Cleanup</button></div>
+<div class="state" aria-live="polite"><div>Đọc ở latest<strong id="state-latest" class="no">Không còn</strong></div><div>Đọc snapshot cũ qua catalog<strong id="state-prior" class="yes">Còn</strong></div><div>File dữ liệu trên đĩa<strong id="state-file" class="yes">Còn</strong></div></div><p id="phase-note">Sau logical delete, snapshot cũ và file dữ liệu vẫn còn.</p>
+<h2>Chỉ tính lại vector cần thiết</h2><p>Khóa gồm chunk_hash, model_id và dimension. Nội dung không đổi với cùng model/dimension dùng lại vector; đổi dimension cần tạo bộ vector mới, đồng thời giữ hàng vector cũ.</p>
+<div class="controls"><label for="changed-chunks">Số chunk đổi hash: <output id="changed-value">2</output> / 8<input id="changed-chunks" type="range" min="0" max="8" value="2"></label><label class="check-label"><input id="cutover" type="checkbox" checked><span>Thêm lượt cutover 64d → 128d</span></label></div>
+<div class="metrics" aria-live="polite"><div class="metric"><small>Lượt đầu ở 64d · lần gọi</small><strong id="embed-initial">8</strong></div><div class="metric"><small>Cập nhật ở 64d · lần gọi</small><strong id="embed-incremental">2</strong></div><div class="metric"><small>Cutover sang 128d · lần gọi</small><strong id="embed-cutover">8</strong></div></div><p id="embedding-note">Giữ 18 hàng vector: 8 ban đầu + 2 chunk đổi hash + 8 vector 128d.</p>
+<p>Slider minh họa một giả định số chunk thay đổi. Bộ dữ liệu của đề có 2/8 chunk đổi hash; embedder Python là mô phỏng bằng hash, không phải model Qwen.</p><p class="notice">Minh họa trong trình duyệt, không chạy bài Python và không tạo bằng chứng nộp bài. Kết quả kiểm chứng phải lấy từ code và pytest của bạn.</p><p class="page-end">Lab 19 · Hướng dẫn offline · Các ô checklist chỉ giúp tự theo dõi, không xác nhận điểm.</p></article>
+<article class="page" id="rubric" data-title="Rubric và điểm"><div class="source">Nội dung từ <a href="../../docs/RUBRIC.md">docs/RUBRIC.md</a></div><h1 id="rubric-rubric-lab-19-1">Rubric — Lab 19</h1>
+<p><strong>100 điểm chính</strong>, bonus stretch tối đa +5, tách riêng khỏi điểm chính. TA đối chiếu test, code, bằng chứng và giải thích tại lớp; số test xanh không được quy đổi thành các phần điểm bằng nhau. Báo cáo dẫn bằng chứng cho từng tiêu chí, không có điểm báo cáo cộng riêng.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr><th scope="col">Tiêu chí</th><th scope="col">Điểm</th><th scope="col">Bằng chứng và điều kiện</th></tr>
+</thead>
+<tbody>
+<tr><td>CP1 / M1 — Time Travel và Run Manifest</td><td>25</td><td><code>build_run_manifest, run_time_travel_proof</code>; log test M1, code/commit và báo cáo. Đọc được 1.5% ở snapshot cũ và 2.0% ở latest; current snapshot vẫn là v2.</td></tr>
+<tr><td>CP2 / M2 — Direct Path và Catalog</td><td>10</td><td><code>run_direct_vs_catalog_drill</code>; log test M2, code/commit và báo cáo. Direct path đọc 8 dòng và từ chối ghi; catalog ghi được dòng thứ 9, snapshot tiến lên.</td></tr>
+<tr><td>CP3 / M3 — Delete-But-Still-There</td><td>25</td><td><code>run_delete_but_still_there_drill</code>; log test M3, code/commit và báo cáo. Sau delete: latest không có chunk, snapshot cũ và file vẫn còn. Sau expire: API qua catalog không đọc snapshot cũ. Sau cleanup: file thu hồi không còn.</td></tr>
+<tr><td>CP4 / M4 — Hash-Keyed Incremental Re-Embed</td><td>25</td><td><code>reembed_incremental</code>; log test M4, code/commit và báo cáo. Số lần gọi lần lượt là 8, 2 và 8; tổng 18 hàng vector, đồng thời có 64d và 128d.</td></tr>
+<tr><td>CP5 / M5 — Partition Pruning</td><td>15</td><td><code>run_partition_pruning_drill</code>; log test M5, code/commit và báo cáo. Plan có 4 file, bỏ qua ít nhất 2 file và trả đúng CHUNK-COD-01A, CHUNK-COD-01B.</td></tr>
+<tr><td><strong>Tổng điểm chính</strong></td><td><strong>100</strong></td><td>Hoàn thành và giải thích đủ năm milestone.</td></tr>
+</tbody>
+</table></div>
+<h2 id="rubric-dieu-kien-dat-va-mat-diem-2">Điều kiện đạt và mất điểm</h2>
+<p>Đạt bài khi ít nhất 75/100 điểm chính và M1, M3 và M4 đạt đầy đủ tiêu chí tương ứng. Bonus không thay thế điều kiện bắt buộc. Thiếu hoặc sai hành vi/bằng chứng của tiêu chí nào thì không đạt phần điểm tương ứng; TA ghi rõ lý do. Log do chạy thật tạo ra; không hard-code output để qua test. Sửa engine, raw-data hoặc bộ test làm kết quả không còn hợp lệ để chấm; khôi phục bản được cấp và chạy lại, báo TA nếu phát hiện lỗi hạ tầng. Sao chép, làm thay và số liệu giả xử lý theo <a href="#rules">docs/RULES.md</a> và quy định lớp.</p>
+<h2 id="rubric-stretch-va-diem-cong-3">Stretch và điểm cộng</h2>
+<p>S1 v2→v3: +5 khi cả hai test stretch đạt và giải thích được snapshot, row ID, sidecar xóa; ghi riêng dạng điểm chính/100 + bonus/5. Điểm CP5 được chuẩn hóa thành 15 để core đủ 100; stretch không còn nằm trong tổng điểm chính như bản gốc. Không tính phát biểu, giơ tay hay pitching thành điểm bonus của lab. Mức bonus của bài không vượt giới hạn +10 trong quy ước chung.</p>
+<h2 id="rubric-dieu-kien-frozen-cua-lab-19-4">Điều kiện FROZEN của Lab 19</h2>
+<p>Sửa file khóa trong lab/config/FROZEN.sha256 hoặc sửa manifest để làm thay đổi phép đo/kiểm/chấm bị <strong>0 điểm toàn bài</strong>. Trước khi nộp chạy <code>python lab/tools/check_frozen.py</code>; pytest tự dừng nếu phát hiện thay đổi. TA phải đối chiếu bản phát hành tin cậy theo <a href="#rules">docs/RULES.md</a>. Việc kiểm hash không cộng điểm và không thay đổi tổng 100 điểm hoặc phần bonus của bài.</p><p class="page-end">Lab 19 · Hướng dẫn offline · Các ô checklist chỉ giúp tự theo dõi, không xác nhận điểm.</p></article>
+<article class="page" id="rules" data-title="Quy định và FROZEN"><div class="source">Nội dung từ <a href="../../docs/RULES.md">docs/RULES.md</a></div><h1 id="rules-quy-dinh-lam-bai-lab-19-1">Quy định làm bài — Lab 19</h1>
+<h2 id="rules-ca-nhan-hop-tac-va-dan-nguon-2">Cá nhân, hợp tác và dẫn nguồn</h2>
+<p>Thực hiện bài cá nhân. Có thể trao đổi khái niệm và cách đọc lỗi; code, kết quả và báo cáo phải phản ánh phần việc tự làm và tự giải thích được. Không sao chép bài, nhận bài làm thay hoặc sử dụng lời giải supporter làm bài nộp. Dẫn nguồn khi tham khảo tài liệu/code/dữ liệu bên ngoài và ghi công cụ AI đã dùng.</p>
+<h2 id="rules-ai-va-cong-cu-3">AI và công cụ</h2>
+<p>Trong Lab 19, được dùng AI để hỏi khái niệm, lỗi và nhận gợi ý code; phải tự kiểm chứng bằng chương trình và test. Không dùng AI để tạo hoặc sửa kết quả kiểm thử, bịa bằng chứng hoặc viết báo cáo thay mình. Báo cáo phải nêu phần AI hỗ trợ và cách tự kiểm tra.</p>
+<h2 id="rules-pham-vi-sua-va-bang-chung-4">Phạm vi sửa và bằng chứng</h2>
+<p>Làm bài ở <code>lab/src/template.py</code>; không sửa <code>lakehouse_engine.py</code>, raw-data, conftest hoặc test để thay đổi cách chấm. Commit theo milestone; giữ code, log và báo cáo gắn với nhau. Báo TA kèm cách tái hiện nếu phát hiện lỗi hạ tầng. Tự giải thích kết quả và các giới hạn mô phỏng; số test xanh không thay phần kiểm tra code/vấn đáp của TA.</p>
+<h2 id="rules-secret-va-du-lieu-5">Secret và dữ liệu</h2>
+<p>Core dùng dữ liệu tổng hợp và không cần API key. Không commit token, password thực, .env, thông tin học viên khác hoặc dữ liệu nhạy cảm vào code, notebook hay log. Nếu làm phần tham khảo cần cấu hình dịch vụ, truyền secret qua môi trường; chỉ commit tên biến trong .env.example. Xóa output notebook chứa thông tin riêng trước khi push.</p>
+<h2 id="rules-nop-muon-loi-ky-thuat-va-sua-sau-han-6">Nộp muộn, lỗi kỹ thuật và sửa sau hạn</h2>
+<p>Deadline và nơi nộp theo <a href="#submit">docs/SUBMISSION.md</a>. Mức trừ điểm muộn theo thông báo coach/LMS; hai nguồn quy ước không đưa một mức phần trăm chung nên bài không tự đặt mức phạt. Nếu gặp lỗi kỹ thuật, báo coach/TA với thời điểm, thông báo lỗi, môi trường và commit liên quan; lỗi không tự động gia hạn. Sau deadline, giữ commit đã nộp làm mốc. Khi sửa/bổ sung, ghi rõ commit mới và báo coach/TA để quyết định phiên bản được chấm. Không sửa lịch sử hoặc log để che thay đổi sau hạn. Các hành vi sao chép/làm thay/bịa bằng chứng được xử lý theo quy định lớp và phần bằng chứng liên quan không được công nhận.</p>
+<h2 id="rules-frozen-pham-vi-khoa-va-xu-ly-thay-doi-7">FROZEN: phạm vi khóa và xử lý thay đổi</h2>
+<p><a href="../../lab/config/FROZEN.sha256">lab/config/FROZEN.sha256</a> khóa engine, dữ liệu đầu vào, test, cấu hình pytest/dependency, checker FROZEN, bộ dựng hướng dẫn và tài nguyên HTML được cấp. lab/src/template.py, báo cáo cá nhân và results được phép sửa khi làm bài. Repo dùng LF qua .gitattributes để SHA-256 giống nhau trên Windows và Linux; không tự chuyển line ending các file khóa.</p>
+<p>Chạy <code>python lab/tools/check_frozen.py</code>; không sửa manifest hoặc cập nhật hash để hợp thức hóa thay đổi. Nếu checker báo lỗi, khôi phục file từ bản đề gốc tin cậy và chạy lại. Nếu phát hiện lỗi hạ tầng, báo coach/TA cùng cách tái hiện; chỉ coach mới phát hành bản sửa cùng manifest mới.</p>
+<p>Sửa file FROZEN hoặc manifest để thay đổi phép kiểm/chấm bị <strong>0 điểm toàn bài</strong>. Coach/TA đối chiếu với manifest của bản đề đã phát hành, không lấy manifest do học viên tự tạo làm chuẩn. SHA-256 phát hiện thay đổi so với manifest; nó không xác thực tác giả và không ngăn người dùng sửa đồng thời checker/manifest. Không xem checker local là bằng chứng duy nhất cho chấm chính thức.</p><p class="page-end">Lab 19 · Hướng dẫn offline · Các ô checklist chỉ giúp tự theo dõi, không xác nhận điểm.</p></article>
+<article class="page" id="submit" data-title="Đặt tên và nộp bài"><div class="source">Nội dung từ <a href="../../docs/SUBMISSION.md">docs/SUBMISSION.md</a></div><h1 id="submit-nop-bai-lab-19-1">Nộp bài — Lab 19</h1>
+<h2 id="submit-hinh-thuc-va-ten-repo-2">Hình thức và tên repo</h2>
+<p><strong>Bài cá nhân.</strong> Repo đề bài: <code>K5-L3L4-Track2-Day19-Lakehouse-AI-Data</code>. Repo nộp: <code>K5-L3L4-Track2-DAY19-HoVaTen-MSSV-Lakehouse-AI-Data</code>. Ví dụ: <code>K5-L3L4-Track2-DAY19-NguyenVanAn-20241234-Lakehouse-AI-Data</code>. Dùng tên không dấu, không khoảng trắng, giữ <code>Track2</code>, <code>DAY19</code> và level <code>L3L4</code>. Không tạo TEAM.md hoặc báo cáo nhóm cho bài cá nhân.</p>
+<h2 id="submit-san-pham-phai-nop-3">Sản phẩm phải nộp</h2>
+<ol start="1">
+<li>Code tự làm trong <code>lab/src/template.py</code>, giữ nguyên tên hàm và chữ ký hàm được cấp.
+</li>
+<li>Báo cáo đổi tên thành <code>report/individual/MSSV_HoTen.md</code>: cách làm, kết quả, bằng chứng, quyết định kỹ thuật, khó khăn, tự đánh giá và tài liệu tham khảo.
+</li>
+<li>Log chạy thật trong <code>lab/results/pytest-core.txt</code> và <code>lab/results/pytest-edge.txt</code>; nếu làm stretch, thêm <code>lab/results/pytest-stretch.txt</code>. Đọc cả summary và lỗi, không sửa tay output.
+</li>
+<li>Day19: lưu <code>lab/results/run_manifest.json</code> do hàm M1 tạo, ghim snapshot, model, dimension, prompt và index. Dữ liệu warehouse để quan sát có thể tạo lại, không cần commit toàn bộ.
+</li></ol>
+<h2 id="submit-kiem-tra-truoc-khi-nop-4">Kiểm tra trước khi nộp</h2>
+<p>Từ root, chạy <code>python lab/tools/check_frozen.py</code> trước, rồi chạy <code>python lab/tools/test_lab.py lab/tests/autograder -q -m &quot;not stretch&quot;</code> và <code>python lab/tools/test_lab.py lab/tests/test_edge_cases.py lab/tests/test_frozen.py -q</code>. Chi tiết lưu log cho Bash/PowerShell ở <a href="#walkthrough">hướng dẫn</a>. Giữ nguyên <code>lab/tests/conftest.py</code>, test và <code>lakehouse_engine.py</code>.</p>
+<h2 id="submit-noi-nop-va-deadline-5">Nơi nộp và deadline</h2>
+<p>Push bài lên repo cá nhân/GitHub Classroom do lớp cấp, rồi <strong>tự nộp link repo trên LMS bằng tài khoản cá nhân</strong>; lấy link lớp từ coach/LMS. Chốt bài ở <strong>23:59 GMT+7 ngày 03/12/2026</strong>, theo mặc định Google Docs. Mốc 18:00 là kiểm tra tiến độ tại lớp. Thông báo riêng của coach/LMS được ưu tiên; coach có thể gia hạn tối đa 48 giờ theo quy ước. Việc nộp muộn và sửa sau hạn ở <a href="#rules">docs/RULES.md</a>.</p>
+<h2 id="submit-huong-dan-offline-va-file-khoa-6">Hướng dẫn offline và file khóa</h2>
+<p>Mở <a href="index.html">docs/guide/index.html</a> để đọc toàn bộ hướng dẫn khi không có mạng. Giữ nguyên lab/config/FROZEN.sha256 và mọi file khóa được liệt kê. Không chỉnh test, engine hoặc checksum để làm xanh kết quả. Khi nộp, code học viên, báo cáo và log vẫn dùng các đường dẫn đã quy định ở trên; các ô checklist HTML không phải bằng chứng pytest.</p>
+<h2 id="submit-checklist-7">Checklist</h2>
+<ul>
+<li><label class="check-label"><input type="checkbox"><span><code>python lab/tools/check_frozen.py</code> báo FROZEN OK; không thay manifest để hợp thức hóa file sửa.</span></label>
+</li>
+<li><label class="check-label"><input type="checkbox"><span>Repo đúng tên, đúng hình thức cá nhân.</span></label>
+</li>
+<li><label class="check-label"><input type="checkbox"><span>Code nằm trong lab/src, không sửa engine/test/raw-data.</span></label>
+</li>
+<li><label class="check-label"><input type="checkbox"><span>Báo cáo đã đổi tên, ghi họ tên, MSSV và dẫn đúng bằng chứng.</span></label>
+</li>
+<li><label class="check-label"><input type="checkbox"><span>Log ứng với đúng code/commit; các mục chưa đạt được ghi rõ.</span></label>
+</li>
+<li><label class="check-label"><input type="checkbox"><span>M1/M3/M4 đạt điều kiện bắt buộc; có lab/results/run_manifest.json.</span></label>
+</li>
+<li><label class="check-label"><input type="checkbox"><span>Không có secret, .env, cache, môi trường ảo hoặc lời giải supporter trong repo học viên.</span></label>
+</li>
+<li><label class="check-label"><input type="checkbox"><span>Đã push và tự nộp link LMS trước deadline; có thể giải thích kết quả khi vấn đáp.</span></label>
+</li></ul><p class="page-end">Lab 19 · Hướng dẫn offline · Các ô checklist chỉ giúp tự theo dõi, không xác nhận điểm.</p></article>
+<article class="page" id="report" data-title="Mẫu báo cáo"><div class="source">Nội dung từ <a href="../../report/individual/MSSV_HoTen.md">report/individual/MSSV_HoTen.md</a></div><h1 id="report-bao-cao-ca-nhan-lab-19-1">Báo cáo cá nhân — Lab 19</h1>
+<p>Đổi tên thành MSSV_HoTen.md. Thay hướng dẫn bằng phần trình bày của bạn; không dùng AI viết thay báo cáo hoặc tạo kết quả.</p>
+<h2 id="report-1-thong-tin-2">1. Thông tin</h2>
+<ul>
+<li>Họ và tên:
+</li>
+<li>MSSV:
+</li>
+<li>Lớp:
+</li>
+<li>Repo bài nộp:
+</li>
+<li>Commit được nộp:
+</li>
+<li>Python, hệ điều hành và phiên bản dependency thực tế:
+</li></ul>
+<h2 id="report-2-tom-tat-cach-lam-3">2. Tóm tắt cách làm</h2>
+<p>Mô tả cách ghim run manifest, đọc snapshot, xóa logic/vật lý và cập nhật vector theo content hash trong Lab 19. Nêu checkpoint đã hoàn thành và giới hạn của engine JSON/JSONL, embedder bằng hash.</p>
+<h2 id="report-3-ket-qua-va-bang-chung-4">3. Kết quả và bằng chứng</h2>
+<p>Dẫn đến code <code>../../lab/src/template.py</code> và log đã tạo trong <code>../../lab/results</code>. Không thay hướng dẫn bằng số mẫu của đề nếu chưa chạy ra kết quả đó.</p>
+<h3 id="report-m1-time-travel-va-run-manifest-5">M1 — Time Travel và Run Manifest</h3>
+<p>Ghi hành vi quan sát được, lệnh kiểm tra, commit và đường dẫn log. Giải thích bằng kết quả của bạn: Đọc được 1.5% ở snapshot cũ và 2.0% ở latest; current snapshot vẫn là v2.</p>
+<h3 id="report-m2-direct-path-va-catalog-6">M2 — Direct Path và Catalog</h3>
+<p>Ghi hành vi quan sát được, lệnh kiểm tra, commit và đường dẫn log. Giải thích bằng kết quả của bạn: Direct path đọc 8 dòng và từ chối ghi; catalog ghi được dòng thứ 9, snapshot tiến lên.</p>
+<h3 id="report-m3-delete-but-still-there-7">M3 — Delete-But-Still-There</h3>
+<p>Ghi hành vi quan sát được, lệnh kiểm tra, commit và đường dẫn log. Giải thích bằng kết quả của bạn: Sau delete: latest không có chunk, snapshot cũ và file vẫn còn. Sau expire: API qua catalog không đọc snapshot cũ. Sau cleanup: file thu hồi không còn.</p>
+<h3 id="report-m4-hash-keyed-incremental-re-embed-8">M4 — Hash-Keyed Incremental Re-Embed</h3>
+<p>Ghi hành vi quan sát được, lệnh kiểm tra, commit và đường dẫn log. Giải thích bằng kết quả của bạn: Số lần gọi lần lượt là 8, 2 và 8; tổng 18 hàng vector, đồng thời có 64d và 128d.</p>
+<h3 id="report-m5-partition-pruning-9">M5 — Partition Pruning</h3>
+<p>Ghi hành vi quan sát được, lệnh kiểm tra, commit và đường dẫn log. Giải thích bằng kết quả của bạn: Plan có 4 file, bỏ qua ít nhất 2 file và trả đúng CHUNK-COD-01A, CHUNK-COD-01B.</p>
+<h3 id="report-stretch-s1-v2v3-tuy-chon-5-10">Stretch S1: v2→v3 (tùy chọn, +5)</h3>
+<p>Nếu làm S1, dẫn log hai test stretch, snapshot 8/7 dòng, row ID và sidecar JSON mô phỏng deletion vector. Điểm +5 ghi riêng ngoài 100 điểm core; nếu bỏ qua, ghi rõ.</p>
+<h2 id="report-4-quyet-dinh-ky-thuat-11">4. Quyết định kỹ thuật</h2>
+<p>Chọn một quyết định ảnh hưởng kết quả, giải thích đầu vào/đầu ra và đánh đổi. Phân biệt khái niệm production với phần engine mô phỏng.</p>
+<h2 id="report-5-kho-khan-va-cach-xu-ly-12">5. Khó khăn và cách xử lý</h2>
+<p>Ghi lỗi thực tế, cách tái hiện, sửa đổi và kiểm tra lại.</p>
+<h2 id="report-6-tu-danh-gia-va-su-dung-ai-13">6. Tự đánh giá và sử dụng AI</h2>
+<p>Đối chiếu từng CP với docs/RUBRIC.md, nêu phần chưa đạt. Ghi công cụ AI, mục đích sử dụng và việc bạn đã tự kiểm chứng.</p>
+<h2 id="report-7-tai-lieu-tham-khao-14">7. Tài liệu tham khảo</h2>
+<p>Liệt kê nguồn và phần tham khảo, hoặc ghi không dùng nguồn ngoài.</p><p class="page-end">Lab 19 · Hướng dẫn offline · Các ô checklist chỉ giúp tự theo dõi, không xác nhận điểm.</p></article>
+<article class="page" id="references" data-title="Giới hạn mô phỏng"><div class="source">Nội dung từ <a href="../../docs/references/README.md">docs/references/README.md</a></div><h1 id="references-pham-vi-mo-phong-va-tai-lieu-tham-khao-1">Phạm vi mô phỏng và tài liệu tham khảo</h1>
+<h2 id="references-engine-cua-bai-2">Engine của bài</h2>
+<p>LocalIcebergCatalog/LocalIcebergTable là mô phỏng, lưu metadata/manifest bằng JSON, data bằng JSONL. Sidecar trong puffin/ là JSON mô phỏng deletion vector, không phải Puffin binary. Bucket dùng MD5 ổn định thay vì Murmur3; embedder tạo vector bằng token hash, không tải Qwen và không đánh giá chất lượng truy hồi. Catalog dùng khóa writer theo hệ điều hành và thay con trỏ bằng os.replace trên filesystem cục bộ. Lần commit bị từ chối không được ghi đè metadata hoặc manifest list đã công bố. Không coi đây là kiểm chứng hệ thống REST Catalog phân tán.</p>
+<h2 id="references-tham-khao-ngoai-core-3">Tham khảo ngoài core</h2>
+<p><a href="../references/duckdb/iceberg_duckdb_reference.sql">SQL DuckDB</a> dành cho một môi trường Iceberg thật được cấu hình riêng; không trỏ vào warehouse JSON của engine. SQL tham khảo chưa được nghiệm thu bằng một lượt DuckDB thật trong đợt chỉnh sửa này.</p>
+<p>Nguồn: <a href="https://iceberg.apache.org/spec/" target="_blank" rel="noopener noreferrer">Iceberg specification</a>, <a href="https://iceberg.apache.org/puffin-spec/" target="_blank" rel="noopener noreferrer">Puffin specification</a>.</p><p class="page-end">Lab 19 · Hướng dẫn offline · Các ô checklist chỉ giúp tự theo dõi, không xác nhận điểm.</p></article><footer class="pager"><button id="prev" type="button">Mục trước</button><span id="position">1 / 10</span><button id="next" type="button">Mục tiếp</button></footer></main></div>
+<script id="demo-data" type="application/json">{"day": 19}</script><script src="app.js"></script></body></html>

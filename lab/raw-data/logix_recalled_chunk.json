@@ -1,0 +1,13 @@
+[
+  {
+    "doc_id": "POL-RECALL-99",
+    "doc_version": 1,
+    "team": "customs",
+    "depot_id": "HN-HM",
+    "region": "HN-SOUTH",
+    "parser_version": "md-parser-1.0",
+    "chunker_version": "fixed-512-v1",
+    "chunk_id": "CHUNK-RECALL-01",
+    "text": "[THU HOI PHAP LY] Ban nhap noi bo chua danh sach so dien thoai test cua khach hang — YEU CAU XOA VINH VIEN."
+  }
+]

@@ -1,0 +1,90 @@
+[
+  {
+    "doc_id": "POL-COD-01",
+    "doc_version": 1,
+    "team": "dispatch",
+    "depot_id": "HN-CG",
+    "region": "HN-NORTH",
+    "parser_version": "md-parser-1.0",
+    "chunker_version": "fixed-512-v1",
+    "chunk_id": "CHUNK-COD-01A",
+    "text": "Chinh sach thu ho COD LogiX-VN v1: Phi dich vu COD ap dung la 1.5% gia tri don hang tai 12 buu cuc Ha Noi."
+  },
+  {
+    "doc_id": "POL-COD-01",
+    "doc_version": 1,
+    "team": "dispatch",
+    "depot_id": "HN-CG",
+    "region": "HN-NORTH",
+    "parser_version": "md-parser-1.0",
+    "chunker_version": "fixed-512-v1",
+    "chunk_id": "CHUNK-COD-01B",
+    "text": "Thoi gian doi soat COD LogiX-VN v1: Chuyen khoan cho shop trong vong T+1 ngay lam viec sau khi giao thanh cong."
+  },
+  {
+    "doc_id": "POL-CUS-02",
+    "doc_version": 1,
+    "team": "customs",
+    "depot_id": "HN-DD",
+    "region": "HN-CENTRAL",
+    "parser_version": "md-parser-1.0",
+    "chunker_version": "fixed-512-v1",
+    "chunk_id": "CHUNK-CUS-02A",
+    "text": "Quy trinh hai quan LogiX-VN: Don hang lien tinh gia tri tren 5,000,000 VND can hoa don dien tu hop le."
+  },
+  {
+    "doc_id": "POL-CUS-02",
+    "doc_version": 1,
+    "team": "customs",
+    "depot_id": "HN-DD",
+    "region": "HN-CENTRAL",
+    "parser_version": "md-parser-1.0",
+    "chunker_version": "fixed-512-v1",
+    "chunk_id": "CHUNK-CUS-02B",
+    "text": "Hang de vo va hang lanh phai dan nhan canh bao truoc khi nhap kho phan loai Dong Da."
+  },
+  {
+    "doc_id": "POL-SUP-03",
+    "doc_version": 1,
+    "team": "support",
+    "depot_id": "SG-Q1",
+    "region": "SG-SOUTH",
+    "parser_version": "md-parser-1.0",
+    "chunker_version": "fixed-512-v1",
+    "chunk_id": "CHUNK-SUP-03A",
+    "text": "Quy trinh khieu nai CSKH: Tro ly Van hanh tiep nhan ticket va phan hoi trong 15 phut gio hanh chinh."
+  },
+  {
+    "doc_id": "POL-SUP-03",
+    "doc_version": 1,
+    "team": "support",
+    "depot_id": "SG-Q1",
+    "region": "SG-SOUTH",
+    "parser_version": "md-parser-1.0",
+    "chunker_version": "fixed-512-v1",
+    "chunk_id": "CHUNK-SUP-03B",
+    "text": "Mien phi giao lai lan thu hai neu khach hang doi lich trong cung ngay qua tong dai."
+  },
+  {
+    "doc_id": "POL-SLA-04",
+    "doc_version": 1,
+    "team": "dispatch",
+    "depot_id": "DN-HC",
+    "region": "DN-CENTRAL",
+    "parser_version": "md-parser-1.0",
+    "chunker_version": "fixed-512-v1",
+    "chunk_id": "CHUNK-SLA-04A",
+    "text": "Cam ket SLA noi thanh Ha Noi: Giao trong 6 gio doi voi don tao truoc 10:00 sang."
+  },
+  {
+    "doc_id": "POL-SLA-04",
+    "doc_version": 1,
+    "team": "dispatch",
+    "depot_id": "DN-HC",
+    "region": "DN-CENTRAL",
+    "parser_version": "md-parser-1.0",
+    "chunker_version": "fixed-512-v1",
+    "chunk_id": "CHUNK-SLA-04B",
+    "text": "Truong hop thoi tiet cuc doan hoac ket xe, buu cuc cap nhat ma trang thai WEATHER_DELAY."
+  }
+]
